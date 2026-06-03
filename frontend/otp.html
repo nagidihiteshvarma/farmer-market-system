@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">OTP Verification</div>
+
+<input id="otp" maxlength="6">
+
+<div
+class="error"
+id="otpError"
+></div>
+
+<p id="timer">
+Resend OTP in 60s
+</p>
+
+<button onclick="verifyOtp()">
+Verify OTP
+</button>
+
+<button
+id="resendBtn"
+disabled
+onclick="resendOtp()"
+>
+Resend OTP
+</button>
+
+</div>
+
+<script>
+
+let seconds = 60;
+
+const countdown =
+setInterval(()=>{
+
+seconds--;
+
+timer.innerText =
+`Resend OTP in ${seconds}s`;
+
+if(seconds<=0){
+
+clearInterval(countdown);
+
+timer.innerText =
+"Resend OTP";
+
+resendBtn.disabled=false;
+}
+
+},1000);
+
+async function verifyOtp(){
+
+const phone =
+sessionStorage.getItem("phone");
+
+const otp =
+document.getElementById("otp").value;
+
+const verify =
+await fetch(
+"http://127.0.0.1:8000/api/auth/verify-otp",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+phone,
+otp
+})
+}
+);
+
+const result =
+await verify.json();
+
+if(!result.success){
+
+otpError.innerText =
+"Invalid OTP";
+
+return;
+}
+
+const signup =
+await fetch(
+"http://127.0.0.1:8000/api/auth/signup",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+
+user_id:
+sessionStorage.getItem("user_id"),
+
+phone:
+sessionStorage.getItem("phone"),
+
+password:
+sessionStorage.getItem("password")
+})
+}
+);
+
+const data =
+await signup.json();
+
+if(data.success){
+
+alert("Account Created");
+
+window.location.href =
+"login.html";
+}
+
+}
+
+async function resendOtp(){
+
+await fetch(
+"http://127.0.0.1:8000/api/auth/send-otp",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+phone:
+sessionStorage.getItem("phone")
+})
+}
+);
+
+location.reload();
+
+}
+
+</script>
+
+</body>
+</html>

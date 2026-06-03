@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">🌾 Sign Up</div>
+
+<input
+id="user_id"
+placeholder="User ID"
+>
+
+<input
+id="phone"
+placeholder="Phone Number"
+>
+
+<div class="error" id="phoneError"></div>
+
+<div class="password-wrapper">
+
+<input
+id="password"
+type="password"
+placeholder="Password"
+>
+
+<span
+class="eye"
+onclick="togglePassword('password')"
+>
+👁️
+</span>
+
+</div>
+
+<div class="error" id="passError"></div>
+
+<button onclick="sendOtp()">
+Send OTP
+</button>
+
+<div class="link">
+<a href="login.html">
+Already have account?
+</a>
+</div>
+
+</div>
+
+<script src="js/auth.js"></script>
+
+<script>
+
+async function sendOtp(){
+
+const phone =
+document.getElementById("phone").value;
+
+const password =
+document.getElementById("password").value;
+
+phoneError.innerText="";
+passError.innerText="";
+
+if(!validPhone(phone)){
+phoneError.innerText =
+"Invalid phone number";
+return;
+}
+
+if(!strongPassword(password)){
+passError.innerText =
+"Password must contain letters and numbers";
+return;
+}
+
+sessionStorage.setItem(
+"user_id",
+document.getElementById("user_id").value
+);
+
+sessionStorage.setItem(
+"phone",
+phone
+);
+
+sessionStorage.setItem(
+"password",
+password
+);
+
+const response = await fetch(
+API+"/send-otp",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({phone})
+}
+);
+
+const data = await response.json();
+
+if(!data.success){
+alert(data.message);
+return;
+}
+
+window.location.href="otp.html";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Crop Price Prediction</h2>
+
+<input
+id="days"
+type="number"
+placeholder="Future Days"
+>
+
+<button onclick="predict()">
+Predict
+</button>
+
+<h3 id="result"></h3>
+
+<script>
+
+async function predict(){
+
+const days =
+document.getElementById(
+"days"
+).value;
+
+const response =
+await fetch(
+`http://127.0.0.1:5000/api/ai/predict?days=${days}`
+);
+
+const data =
+await response.json();
+
+result.innerHTML =
+`Predicted Price:
+₹${data.predicted_price}`;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        Reset Password
+    </div>
+
+    <input
+        id="otp"
+        placeholder="OTP"
+    >
+
+    <input
+        id="password"
+        type="password"
+        placeholder="New Password"
+    >
+
+    <div class="error" id="passError"></div>
+
+    <button onclick="resetPassword()">
+        Update Password
+    </button>
+
+</div>
+
+<script src="js/auth.js"></script>
+
+<script>
+
+async function resetPassword(){
+
+    const otp =
+        document.getElementById("otp").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    passError.innerText = "";
+
+    if(!strongPassword(password)){
+        passError.innerText =
+            "Password must contain letters and numbers";
+        return;
+    }
+
+    const response =
+        await fetch(
+            API + "/reset-password",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    phone:
+                        sessionStorage.getItem(
+                            "reset_phone"
+                        ),
+                    otp,
+                    password
+                })
+            }
+        );
+
+    const data =
+        await response.json();
+
+    if(!data.success){
+        alert(data.message);
+        return;
+    }
+
+    alert(
+        "Password updated successfully"
+    );
+
+    window.location.href =
+        "login.html";
+}
+
+</script>
+
+</body>
+</html>

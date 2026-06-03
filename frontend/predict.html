@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Price Prediction</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+
+    <h2>🌾 Crop Price Prediction</h2>
+
+    <input id="crop" placeholder="Crop (e.g. Tomato)">
+    <input id="market" placeholder="Market (e.g. Vijayawada)">
+    <input id="days" type="number" placeholder="Future Days">
+
+    <button onclick="predict()">Predict</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+const API = "http://127.0.0.1:8000";
+
+async function predict() {
+
+    const crop = document.getElementById("crop").value.trim();
+    const market = document.getElementById("market").value.trim();
+    const days = document.getElementById("days").value;
+
+    const resultBox = document.getElementById("result");
+
+    if (!crop || !market || !days) {
+        resultBox.innerText = "Please fill all fields";
+        return;
+    }
+
+    const response = await fetch(
+        `${API}/api/ai/predict?crop=${crop}&market=${market}&days=${days}`
+    );
+
+    const data = await response.json();
+
+    if (!data.predicted_price) {
+        resultBox.innerText = data.message || "Prediction failed";
+        return;
+    }
+
+    resultBox.innerHTML =
+        `Predicted Price: ₹${data.predicted_price}`;
+
+}
+
+</script>
+
+</body>
+</html>
